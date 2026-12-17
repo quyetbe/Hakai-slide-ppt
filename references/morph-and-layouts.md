@@ -114,10 +114,11 @@ All 22 support optional `adv_after_ms` (e.g., `400`) for auto-advancing curtain/
 | **A1** | **Calligraphy Brush & Scroll Roller Unfurl** *(optional)* | Sync `Wipe dir="r"` (`accel=0, decel=0`) + `p:animMotion` brush PNG; or `!!roller_L/R` Morph | `#37` ULIS — East-Asian cultural reports |
 | **A2** | **Sequential Rising Trend-Line Draw-In** | `deck.add_trend_line_draw(slide, milestones, anim=anim)` (`wipe_u → zoom → fade → wipe_r`) | `#28` Gala — live-drawing milestone chart |
 | **A3** | **Gradient-Faded Horizontal Strip** | `deck.add_gradient_fade_strip(slide, x, y, w, h, img, photo_side="right"|"left")` | `#29` Quang Trung — photo melts into text panel |
+| **M34** | **3D Circle Pop-Out Portrait / Subject** *(V3.1)* | `mk.make_popout_circle_avatar(cutout_png, dst_popout, dst_ring)` + pair at identical `(x, y, w)` | `@miendesign_05` — head/top breaks cleanly above circular rim while lower half clips flush (4× supersampled) |
 
 ---
 
-## Part 3 — 7 Text-Image Layering Formulas (L1–L7)
+## Part 3 — 8 Text-Image Layering Formulas (L1–L8)
 
 1. **L1 — Title Depth Sandwich**: Z-order bottom→top: `Full-Bleed BG` → `Giant Display Title (64–108pt)` → `Background-Removed PNG Subject Cutout overlapping 15–35% of letter bottoms` → `Optional floating mist/bird/ribbon/pill credit`.
 2. **L2 — Gradient-Melt Photo Masking**: Overlay a 3-stop alpha gradient rectangle (`CanvasColor 100% → 55% → 0%`) over any photo edge facing copy, or apply PIL Soft Edges (`18–32px` feather) so zero harsh boxy borders appear.
@@ -126,10 +127,11 @@ All 22 support optional `adv_after_ms` (e.g., `400`) for auto-advancing curtain/
 5. **L5 — Custom Editorial & Tactical Photo Masks**: Circle magnifying callout (`circle`), vertical architectural arch (`arch`), honeycomb hexagon (`hexagon`), snipped-corner tactical octagon (`chamfer`), ascending triangle (`triangle`), chevron (`chevron`), or feathered ink-wash (`soft_edge`).
 6. **L6 — Subtle Canvas Watermarks (8%–18% alpha)**: Đông Sơn bronze drum rings, low-poly corner triangles, subtle contour grid, giant ghost numerals (`01–04`), or multi-layer corner wave ribbons prevent sterile flat backgrounds.
 7. **L7 — Uniform Calm Cards + Semantic Active Focus**: Keep all sibling cards on a slide uniform in tone and glass opacity (NO arbitrary dark/inverted cards!). Reserve accent red/vermilion strictly for thin left accent bars, subtle top hairline caps, and **active semantic focus** (such as the active year pill & growing red progress line on an interactive Morph timeline).
+8. **L8 — 3-Layer Hollow-over-Solid Editorial Sandwich (`add_hollow_sandwich`, V3.1)**: Z-order bottom→top: `Optional offset hollow echo` → `Solid linear-gradient display headline` → `Cutout / M34 pop-out subject` → `Exact duplicate hollow outline stroke` (`<a:ln>` at index `0` BEFORE `<a:noFill/>` at index `1`). Keep `font_name`, `font_size`, `bold` (`False` for `Anton`), `letter_spacing_pt`, and `line_spacing=1.2` strictly identical across solid and hollow layers (no `max_lines` auto-shrink) so strokes align `0.0 px` over the solid fill and trace cleanly across hair/top edge (never across eyes).
 
 ---
 
-## Part 4 — 25 Non-Repeating Slide Layout Archetypes (L01–L25)
+## Part 4 — 27 Non-Repeating Slide Layout Archetypes (L01–L27)
 
 Never assign the same layout code to two consecutive slides:
 
@@ -160,6 +162,8 @@ Never assign the same layout code to two consecutive slides:
 | **L23** | **4-Quadrant Radial SWOT / Hub-Ring Diagram** | Center 4-segment circular `S-W-O-T` or core-theme ring (`d=2.6"`) surrounded symmetrically by 4 clean corner cards (`w=4.3"` each) gliding from left/right | SWOT analysis, Research model, 4 strategic pillars |
 | **L24** | **Research Methodology & Process Chevron Flow** | 3–5 connected horizontal pentagon/chevron arrows (`add_chevron_step()`) with step badges (`Bước 1–4` / `Mục tiêu 1–3`) paired with concise sub-cards below | Research methodology, Implementation roadmap, Conclusions |
 | **L25** | **Bilingual Editorial Split + Map-Pin Origin** | High-contrast color band + cream editorial card + country/province silhouette map with pin marker + rolling overhead photo cutout (`M14`) & bilingual VN–EN headers | Cuisine origin, Regional geography, Cultural heritage, Tourism |
+| **L26** | **Open 2×2 Crosshair Grid (`add_crosshair_grid`, V3.1)** | Thin horizontal & vertical `fade-pill` hairline axes crossing at a central 4-point sparkle; 4 open box-free quadrants with hollow numerals (`01–04`), eyebrow, title, copy & tag line | Strengths, 4 pillars, Features, Anti box-itis break |
+| **L27** | **Open Hairline-Separated Columns (`add_open_columns`, V3.1)** | 3–4 airy borderless columns separated by vertical `fade-pill` hairlines, each anchored by a hollow numeral, optional mixed-case script label, thin accent rule, title & concise copy | Conclusions (`E10`), Project lists, Value props, Tech overview |
 
 ---
 

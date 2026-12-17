@@ -1,11 +1,16 @@
 """
-Cinematic PowerPoint Morph Toolkit v3 (Pure OOXML .pptx — Zero HTML).
-Provides 21 cohesive tonal presets, 4 topic-matched pacing profiles,
+Cinematic PowerPoint Morph Toolkit v3.1 (Pure OOXML .pptx — Zero HTML).
+Provides 22 cohesive tonal presets (P1-P21 incl. mien-editorial + editorial-dark),
+4 topic-matched pacing profiles, 3-tier Miên editorial auto-routing (full/hybrid/off),
 22 Office 16 COM-verified slide transitions (incl. Morph, Drape, Page Curl,
 Curtains, Blinds, Circle, Cube, Box, Rotate, Gallery), !! object-pairing
 enforcement, off-canvas staging, bokeh rack-focus & corner depth frames,
 5 smooth background/polarity bridges (B1-B5), geometric/optical Morph helpers
-(M1-M33, K1-K7, A1-A3), PIL real-photo cropping/masking/blur/color-grading,
+(M1-M34, K1-K7, A1-A3), Miên editorial typography & motif helpers
+(hollow-over-solid 3-layer sandwich with strict <a:ln>-before-<a:noFill/> OOXML,
+gradient text, textArchUp warp, fade-pills, sparkles, palette dots, 3D circle
+pop-out avatars, halftone bursts/stars, editorial graph-paper/sunburst backdrops,
+crosshair grids & open columns), PIL real-photo cropping/masking/blur/color-grading,
 native rounded-corner clipping, real-TTF layout/overflow/overlap geometry
 auditing, anti-flicker & font-floor auditing, and headless Microsoft
 PowerPoint COM PNG & 2x2 sheet export.
@@ -444,7 +449,100 @@ PRESETS: Dict[str, Dict] = {
         "default_morph_ms": 920,
         "photo_grade": None,
     },
+    "mien-editorial": {
+        "bg": "#F6F9FD",
+        "bg_alt": "#071A30",
+        "bg_dark": "#051021",
+        "primary": "#1463C9",
+        "primary_dark": "#0D3B73",
+        "surface": "#FFFFFF",
+        "surface_dark": "#0D2F57",
+        "surface_tint": "#E6F0FC",
+        "accent": "#38BDF8",
+        "accent_hot": "#2DD4BF",
+        "text_title": "#071A30",
+        "text_body": "#1E334D",
+        "text_muted": "#4B6584",
+        "text_on_dark": "#FFFFFF",
+        "font_display": "Montserrat",
+        "font_eyebrow": "Montserrat",
+        "font_body": "Be Vietnam Pro",
+        "font_script": "Dancing Script",
+        "font_poster": "Anton",
+        "default_morph_ms": 860,
+        "photo_grade": None,
+        "editorial_mode": "full",
+    },
 }
+
+EDITORIAL_MODES = ("off", "hybrid", "full")
+
+_EDITORIAL_EXPLICIT_FULL_KW = (
+    "miên design", "mien design", "mien-editorial", "kiểu tạp chí", "kieu tap chi",
+    "phong cách tạp chí", "phong cach tap chi", "magazine style", "poster style",
+    "hollow over solid", "pop-out",
+)
+_EDITORIAL_OFF_KW = (
+    "kltn", "khóa luận", "khoa luan", "đồ án tốt nghiệp", "do an tot nghiep",
+    "luận văn", "luan van", "luận án", "luan an", "hội đồng", "hoi dong",
+    "báo cáo tài chính", "bao cao tai chinh", "kiểm toán", "kiem toan",
+    "pháp lý", "phap ly", "tài liệu quy trình", "nghiên cứu khoa học",
+    "nghien cuu khoa hoc", "thesis", "dissertation", "financial report",
+)
+_EDITORIAL_EPIC_HISTORY_KW = (
+    "cách mạng", "cach mang", "khởi nghĩa", "khoi nghia", "chiến dịch", "chien dich",
+    "quốc khánh", "quoc khanh", "triều đại", "trieu dai", "điện biên phủ",
+    "dien bien phu", "kháng chiến", "khang chien", "2/9",
+)
+_EDITORIAL_FULL_KW = (
+    "profile", "portfolio", "hồ sơ năng lực", "ho so nang luc", "hồ sơ cá nhân",
+    "ho so ca nhan", "giới thiệu bản thân", "gioi thieu ban than", "cv ", " cv",
+    "resume", "ứng tuyển", "ung tuyen", "thực tập sinh", "thuc tap sinh",
+    "tiểu sử", "tieu su", "chân dung", "chan dung", "nhân vật", "nhan vat",
+    "diễn giả", "dien gia", "speaker", "biography", "sản phẩm", "san pham",
+    "thương hiệu", "thuong hieu", "brand", "f&b", "trà sữa", "tra sua",
+    "cà phê", "ca phe", "thời trang", "thoi trang", "product launch", "pitch deck",
+)
+_EDITORIAL_HYBRID_KW = (
+    "du lịch", "du lich", "văn hóa", "van hoa", "ẩm thực", "am thuc",
+    "lễ hội", "le hoi", "tết", "sự kiện", "su kien", "gala", "lịch sử", "lich su",
+    "bài tập lớn", "bai tap lon", "btl", "đồ án", "do an", "demo",
+    "travel", "culture", "event", "festival", "cuisine",
+)
+
+
+def resolve_editorial_mode(topic_or_prompt: str, override: Optional[str] = None) -> str:
+    """
+    Auto-route Miên editorial treatment ('full' | 'hybrid' | 'off') from a topic/prompt:
+      - Manual `override` ('full' | 'hybrid' | 'off') always wins.
+      - Explicit Miên/magazine/poster requests return 'full'.
+      - Formal academic/corporate (KLTN, thesis, finance, legal, board) return 'off'.
+      - Epic history/revolution (CMT8, Lam Sơn, dynasties) return 'off' (keep P5/P10).
+      - Profile/CV/Portfolio, Products/Brand/F&B, Single-subject Biography return 'full'.
+      - Travel, Culture, Events, modern BTL/course projects return 'hybrid'
+        (editorial cover/divider + de-boxed layouts, clean readable interior).
+      - Everything else defaults to 'off' (strict V3 baseline).
+    """
+    if override is not None:
+        ov = override.strip().lower()
+        if ov in EDITORIAL_MODES:
+            return ov
+        if ov != "auto":
+            raise ValueError(f"Unknown editorial override '{override}'. Use 'auto' or {EDITORIAL_MODES}.")
+
+    raw = (topic_or_prompt or "").strip().lower()
+    padded = f" {raw} "
+    if any(kw in raw for kw in _EDITORIAL_EXPLICIT_FULL_KW):
+        return "full"
+    if any(kw in raw for kw in _EDITORIAL_OFF_KW):
+        return "off"
+    if any(kw in raw for kw in _EDITORIAL_EPIC_HISTORY_KW):
+        return "off"
+    if any(kw in padded for kw in _EDITORIAL_FULL_KW) or raw == "cv":
+        return "full"
+    if any(kw in raw for kw in _EDITORIAL_HYBRID_KW):
+        return "hybrid"
+    return "off"
 
 PACING_PROFILES: Dict[str, Dict] = {
     "snappy": {
@@ -1498,6 +1596,368 @@ def set_text_alpha(run, hex_color: str, alpha_pct: float = 100.0) -> None:
     rPr.insert(0, fill_el)
 
 
+def set_text_hollow(run, outline_hex: str, width_pt: float = 1.8, alpha_pct: float = 100.0) -> None:
+    """
+    Apply a true PowerPoint-visible hollow (outline-only) stroke to a text run.
+    CRITICAL OOXML CT_TextCharacterProperties (<a:rPr>) child order:
+    <a:ln> MUST be inserted at index 0, THEN <a:noFill/> at index 1!
+    Placing <a:noFill/> before <a:ln> causes PowerPoint to silently hide the stroke.
+    """
+    rPr = run._r.get_or_add_rPr()
+    for tag in ("a:ln", "a:solidFill", "a:noFill", "a:gradFill", "a:effectLst"):
+        old = rPr.find(qn(tag))
+        if old is not None:
+            rPr.remove(old)
+    col = _clean_hex(outline_hex)
+    w_emu = int(round(float(width_pt) * 12700))
+    a_val = int(max(0.0, min(100.0, float(alpha_pct))) * 1000)
+    ln_el = parse_xml(
+        f'<a:ln {nsdecls("a")} w="{w_emu}" cap="flat" cmpd="sng" algn="ctr">'
+        f'  <a:solidFill><a:srgbClr val="{col}"><a:alpha val="{a_val}"/></a:srgbClr></a:solidFill>'
+        f'  <a:round/>'
+        f'</a:ln>'
+    )
+    rPr.insert(0, ln_el)
+    rPr.insert(1, parse_xml(f'<a:noFill {nsdecls("a")}/>'))
+
+
+def set_text_gradient(run, top_hex: str, bot_hex: str, angle_deg: float = 90.0) -> None:
+    """Apply a clean 2-stop linear gradient fill to a text run (respecting <a:ln> order)."""
+    rPr = run._r.get_or_add_rPr()
+    for tag in ("a:solidFill", "a:noFill", "a:gradFill"):
+        old = rPr.find(qn(tag))
+        if old is not None:
+            rPr.remove(old)
+    c1, c2 = _clean_hex(top_hex), _clean_hex(bot_hex)
+    ang = int(round(float(angle_deg) * 60000)) % 21600000
+    gf = parse_xml(
+        f'<a:gradFill {nsdecls("a")} flip="none" rotWithShape="1">'
+        f'  <a:gsLst>'
+        f'    <a:gs pos="0"><a:srgbClr val="{c1}"/></a:gs>'
+        f'    <a:gs pos="100000"><a:srgbClr val="{c2}"/></a:gs>'
+        f'  </a:gsLst>'
+        f'  <a:lin ang="{ang}" scaled="1"/>'
+        f'</a:gradFill>'
+    )
+    ins_idx = 1 if rPr.find(qn("a:ln")) is not None else 0
+    rPr.insert(ins_idx, gf)
+
+
+def set_text_warp(shape, prst_name: str = "textArchUp", adj_val: int = 11800000) -> None:
+    """
+    Apply native OOXML curved text warp (<a:prstTxWarp>) at index 0 of <a:bodyPr>.
+    NOTE for `textArchUp`: `adj_val` is in 1/60,000ths of a degree (default 10800000 = 180 deg).
+    Use ~11800000 for a clean, shallow, upright upward arch. Passing small values like 65000
+    flips text upside down in PowerPoint!
+    """
+    bodyPr = shape.text_frame._txBody.find(qn("a:bodyPr"))
+    if bodyPr is None:
+        return
+    old = bodyPr.find(qn("a:prstTxWarp"))
+    if old is not None:
+        bodyPr.remove(old)
+    warp_el = parse_xml(
+        f'<a:prstTxWarp {nsdecls("a")} prst="{prst_name}">'
+        f'  <a:avLst><a:gd name="adj" fmla="val {int(adj_val)}"/></a:avLst>'
+        f'</a:prstTxWarp>'
+    )
+    bodyPr.insert(0, warp_el)
+
+
+def make_halftone_burst(
+    dst: str,
+    color_hex: str = "#38BDF8",
+    size: int = 760,
+    dot_step: int = 24,
+    max_r: float = 8.0,
+    max_alpha: int = 155,
+) -> str:
+    """Generate a radially fading halftone dot-burst PNG for editorial depth."""
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    r, g, b = hex_to_rgb(color_hex)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = cy = size / 2.0
+    md = size * 0.48
+    for y in range(dot_step // 2, size, dot_step):
+        for x in range(dot_step // 2, size, dot_step):
+            dist = math.hypot(x - cx, y - cy)
+            if dist >= md:
+                continue
+            t = 1.0 - dist / md
+            rad = max_r * (t ** 1.15)
+            al = int(max_alpha * (t ** 1.4))
+            if rad >= 0.8 and al >= 6:
+                d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(r, g, b, al))
+    img.save(dst, "PNG", optimize=True)
+    return dst
+
+
+def make_halftone_star(
+    dst: str,
+    color_hex: str = "#38BDF8",
+    size: int = 560,
+    dot_step: int = 16,
+    max_r: float = 6.2,
+    max_alpha: int = 180,
+) -> str:
+    """Generate a 5-point star filled with diagonally fading halftone dots (pure PIL)."""
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    r, g, b = hex_to_rgb(color_hex)
+    mask = Image.new("L", (size, size), 0)
+    md = ImageDraw.Draw(mask)
+    cx = cy = size / 2.0
+    r_out = size * 0.46
+    r_in = size * 0.20
+    pts = []
+    for i in range(10):
+        ang = math.radians(-90 + i * 36)
+        rr = r_out if i % 2 == 0 else r_in
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+    md.polygon(pts, fill=255)
+    mpx = mask.load()
+
+    dots = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dots)
+    for y in range(dot_step // 2, size, dot_step):
+        my = min(size - 1, y)
+        for x in range(dot_step // 2, size, dot_step):
+            if mpx[min(size - 1, x), my] < 128:
+                continue
+            t = 1.0 - 0.65 * ((x + y) / (2.0 * size))
+            rad = max_r * t
+            al = int(max_alpha * t)
+            if rad >= 0.7 and al >= 6:
+                dd.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(r, g, b, al))
+    dots.save(dst, "PNG", optimize=True)
+    return dst
+
+
+def make_editorial_grid_bg(
+    dst: str,
+    dark: bool = False,
+    base_hex: Optional[str] = None,
+    inner_hex: Optional[str] = None,
+    grid_hex: Optional[str] = None,
+    ray_hex: Optional[str] = None,
+    glow_a_hex: Optional[str] = None,
+    glow_b_hex: Optional[str] = None,
+    width: int = 1920,
+    height: int = 1080,
+    grid_step: Optional[int] = None,
+    n_rays: Optional[int] = None,
+) -> str:
+    """
+    Generate a 16:9 Miên editorial backdrop:
+      - dark=False: crisp graph-paper light canvas + faint sunburst rays + soft corner wash.
+      - dark=True: deep radial cobalt/dark canvas + faint sunburst rays + blueprint grid + glow.
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    w, h = int(width), int(height)
+    if dark:
+        c_out = hex_to_rgb(base_hex or "#051021")
+        c_in = hex_to_rgb(inner_hex or "#0F3A72")
+        c_grid = hex_to_rgb(grid_hex or "#7DD3FC")
+        c_ray = hex_to_rgb(ray_hex or "#38BDF8")
+        c_ga = hex_to_rgb(glow_a_hex or "#2DD4BF")
+        c_gb = hex_to_rgb(glow_b_hex or "#38BDF8")
+        cx, cy = w * 0.56, h * 0.42
+        step = grid_step or 64
+        rays_n = n_rays if n_rays is not None else 28
+        ray_a, grid_a, ga_a, gb_a = 10, 11, 26, 32
+        try:
+            import numpy as np
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            dx = (xx - cx) / (w * 0.72)
+            dy = (yy - cy) / (h * 0.78)
+            dist = np.clip(np.sqrt(dx * dx + dy * dy), 0.0, 1.0)
+            rgb = (
+                np.array(c_in, dtype=np.float32) * (1.0 - dist[:, :, None])
+                + np.array(c_out, dtype=np.float32) * dist[:, :, None]
+            )
+            base = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        except ImportError:
+            # Fast pure-PIL downsampled radial gradient fallback
+            sw, sh = max(160, w // 4), max(90, h // 4)
+            small = Image.new("RGB", (sw, sh), c_out)
+            spx = small.load()
+            scx, scy = sw * 0.56, sh * 0.42
+            for y in range(sh):
+                dy = (y - scy) / (sh * 0.78)
+                for x in range(sw):
+                    dx = (x - scx) / (sw * 0.72)
+                    d = min(1.0, math.hypot(dx, dy))
+                    spx[x, y] = tuple(int(c_in[k] * (1.0 - d) + c_out[k] * d) for k in range(3))
+            base = small.resize((w, h), Image.Resampling.BILINEAR).convert("RGBA")
+    else:
+        c_base = hex_to_rgb(base_hex or "#F6F9FD")
+        c_grid = hex_to_rgb(grid_hex or "#0F5B9E")
+        c_ray = hex_to_rgb(ray_hex or "#1463C9")
+        c_ga = hex_to_rgb(glow_a_hex or "#29A8F2")
+        c_gb = hex_to_rgb(glow_b_hex or "#1463C9")
+        cx, cy = w * 0.78, h * 0.25
+        step = grid_step or 48
+        rays_n = n_rays if n_rays is not None else 24
+        ray_a, grid_a, ga_a, gb_a = 7, 17, 34, 28
+        base = Image.new("RGBA", (w, h), (*c_base, 255))
+
+    out = base
+    if rays_n >= 2:
+        rays = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        rd = ImageDraw.Draw(rays)
+        rad = math.hypot(w, h)
+        for i in range(0, rays_n, 2):
+            a0 = math.radians(i * 360.0 / rays_n)
+            a1 = math.radians((i + 1) * 360.0 / rays_n)
+            pts = [
+                (cx, cy),
+                (cx + rad * math.cos(a0), cy + rad * math.sin(a0)),
+                (cx + rad * math.cos(a1), cy + rad * math.sin(a1)),
+            ]
+            rd.polygon(pts, fill=(*c_ray, ray_a))
+        out = Image.alpha_composite(out, rays)
+
+    if step > 0:
+        grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(grid)
+        for x in range(0, w, step):
+            gd.line([(x, 0), (x, h)], fill=(*c_grid, grid_a), width=1)
+        for y in range(0, h, step):
+            gd.line([(0, y), (w, y)], fill=(*c_grid, grid_a), width=1)
+        out = Image.alpha_composite(out, grid)
+
+    vig = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(vig)
+    sx, sy = w / 1920.0, h / 1080.0
+    vd.ellipse([-400 * sx, h - 500 * sy, 580 * sx, h + 500 * sy], fill=(*c_ga, ga_a))
+    vd.ellipse([w - 560 * sx, -440 * sy, w + 440 * sx, 490 * sy], fill=(*c_gb, gb_a))
+    vig = vig.filter(ImageFilter.GaussianBlur(radius=int(180 * min(sx, sy))))
+    out = Image.alpha_composite(out, vig)
+    if dst.lower().endswith(".png"):
+        out.save(dst, "PNG", optimize=True)
+    else:
+        out.convert("RGB").save(dst, "JPEG", quality=92, optimize=True)
+    return dst
+
+
+def make_popout_circle_avatar(
+    cutout_png: str,
+    dst_popout: str,
+    dst_ring: str,
+    size: int = 600,
+    fill_inner_hex: str = "#1668C4",
+    fill_outer_hex: str = "#0A3A7A",
+    rim_hex: str = "#38BDF8",
+    orbit_hex: str = "#7DD3FC",
+    head_top_ratio: float = 0.035,
+    cx_ratio: float = 0.50,
+    cy_ratio: float = 0.62,
+    r_ratio: float = 0.347,
+    rim_width_px: int = 4,
+    orbit_gap_px: int = 16,
+    orbit_alpha: int = 145,
+) -> Tuple[str, str]:
+    """
+    Create a matched 3D circle pop-out pair (M34) from a transparent RGBA subject cutout:
+      - `dst_ring`: 4x supersampled radial-gradient circular backing + crisp rim + thin outer orbit.
+      - `dst_popout`: same canvas size; subject lower half clips flush to the circle while
+        head/top breaks freely above the top arc. Place both at identical (left, top, width).
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(dst_popout)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(dst_ring)), exist_ok=True)
+    s = int(size)
+    cx = s * float(cx_ratio)
+    cy = s * float(cy_ratio)
+    r = s * float(r_ratio)
+    # Clamp outer orbit inside canvas to avoid clipped bottom edge
+    max_r_orbit = min(cx, s - cx, cy, s - cy) - 2.0
+    r_orbit = min(r + float(orbit_gap_px), max_r_orbit)
+
+    # 1) Radial gradient circle backing (2x -> LANCZOS or numpy)
+    c_in = hex_to_rgb(fill_inner_hex)
+    c_out = hex_to_rgb(fill_outer_hex)
+    c_rim = hex_to_rgb(rim_hex)
+    c_orb = hex_to_rgb(orbit_hex)
+    try:
+        import numpy as np
+        yy, xx = np.mgrid[0:s, 0:s].astype(np.float32)
+        dist = np.clip(np.hypot(xx - cx, yy - (cy - r * 0.22)) / (r * 1.25), 0.0, 1.0)
+        rgb = (
+            np.array(c_in, dtype=np.float32) * (1.0 - dist[:, :, None])
+            + np.array(c_out, dtype=np.float32) * dist[:, :, None]
+        )
+        grad_img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    except ImportError:
+        grad_img = Image.new("RGBA", (s, s), (*c_out, 255))
+        gpx = grad_img.load()
+        for y in range(s):
+            for x in range(s):
+                d = min(1.0, math.hypot(x - cx, y - (cy - r * 0.22)) / (r * 1.25))
+                gpx[x, y] = (*tuple(int(c_in[k] * (1.0 - d) + c_out[k] * d) for k in range(3)), 255)
+
+    # 4x supersampled masks & antialiased strokes
+    ss = 4
+    S = s * ss
+    scx, scy, sr, sro = cx * ss, cy * ss, r * ss, r_orbit * ss
+
+    cmask_hi = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(cmask_hi).ellipse([scx - sr, scy - sr, scx + sr, scy + sr], fill=255)
+    cmask = cmask_hi.resize((s, s), Image.Resampling.LANCZOS)
+
+    ring = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ring.paste(grad_img, (0, 0), cmask)
+
+    strokes_hi = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(strokes_hi)
+    rw_hi = max(ss, int(round(rim_width_px * ss)))
+    sd.ellipse([scx - sr, scy - sr, scx + sr, scy + sr], outline=(*c_rim, 255), width=rw_hi)
+    if orbit_alpha > 0 and sro > sr + rw_hi:
+        sd.ellipse(
+            [scx - sro, scy - sro, scx + sro, scy + sro],
+            outline=(*c_orb, int(max(0, min(255, orbit_alpha)))),
+            width=max(2, int(round(1.6 * ss))),
+        )
+    ring = Image.alpha_composite(ring, strokes_hi.resize((s, s), Image.Resampling.LANCZOS))
+    ring.save(dst_ring, "PNG", optimize=True)
+
+    # 2) Pop-out subject clipped cleanly to lower circle rim while head pops above
+    src_im = Image.open(cutout_png).convert("RGBA")
+    bbox = src_im.getbbox()
+    if bbox:
+        src_im = src_im.crop(bbox)
+    y_top = s * float(head_top_ratio)
+    r_inner = max(4.0, r - rim_width_px * 0.45)
+    y_bot = cy + r_inner
+    target_h = max(32.0, y_bot - y_top)
+    scale = target_h / float(src_im.height)
+    max_w = s * 0.88
+    if src_im.width * scale > max_w:
+        scale = max_w / float(src_im.width)
+    nw = max(1, int(round(src_im.width * scale)))
+    nh = max(1, int(round(src_im.height * scale)))
+    resized = src_im.resize((nw, nh), Image.Resampling.LANCZOS)
+
+    placed = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    px = int(round(cx - nw / 2.0))
+    py = int(round(y_bot - nh))
+    placed.alpha_composite(resized, (px, py))
+
+    # Pop-out clip mask: inner circle + upper vertical cylinder [cx - r_inner, cx + r_inner]
+    # above cy (prevents any horizontal shelf notch on wide shoulders at y == cy)
+    sri = r_inner * ss
+    pmask_hi = Image.new("L", (S, S), 0)
+    pd = ImageDraw.Draw(pmask_hi)
+    pd.ellipse([scx - sri, scy - sri, scx + sri, scy + sri], fill=255)
+    pd.rectangle([scx - sri, 0, scx + sri, scy], fill=255)
+    pmask = pmask_hi.resize((s, s), Image.Resampling.LANCZOS)
+
+    from PIL import ImageChops
+    pa = placed.split()[3]
+    placed.putalpha(ImageChops.multiply(pa, pmask))
+    placed.save(dst_popout, "PNG", optimize=True)
+    return dst_popout, dst_ring
+
+
 # ---------------------------------------------------------------------------
 # High-Level MorphDeck Builder
 # ---------------------------------------------------------------------------
@@ -1508,16 +1968,21 @@ class MorphDeck:
         preset_name: str = "corporate-blue",
         custom_palette: Optional[Dict] = None,
         pacing: str = "cinematic",
+        editorial_mode: str = "auto",
     ):
         if preset_name not in PRESETS:
             raise ValueError(f"Unknown preset '{preset_name}'. Available: {list(PRESETS.keys())}")
         if pacing not in PACING_PROFILES:
             raise ValueError(f"Unknown pacing '{pacing}'. Available: {list(PACING_PROFILES.keys())}")
+        em = (editorial_mode or "auto").strip().lower()
+        if em != "auto" and em not in EDITORIAL_MODES:
+            raise ValueError(f"Unknown editorial_mode '{editorial_mode}'. Use 'auto' or {EDITORIAL_MODES}")
         self.preset_name = preset_name
         self.pacing_name = pacing
         self.pacing = dict(PACING_PROFILES[pacing])
         self.theme = dict(PRESETS[preset_name])
         self.theme["default_morph_ms"] = self.pacing["morph_ms"]
+        self.editorial_mode = self.theme.get("editorial_mode", "off") if em == "auto" else em
         if custom_palette:
             self.theme.update(custom_palette)
         self.prs = Presentation()
@@ -3287,6 +3752,471 @@ class MorphDeck:
             items_out.append((stem, dot, conn, tt, tc))
         return items_out
 
+    # -----------------------------------------------------------------------
+    # Miên Editorial Typography, Motifs & De-Boxed Layouts (V3.1)
+    # -----------------------------------------------------------------------
+
+    def add_hollow_text(
+        self,
+        slide,
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        text: str,
+        font_name: Optional[str] = None,
+        font_size: float = 48.0,
+        bold: Optional[bool] = None,
+        outline_hex: Optional[str] = None,
+        width_pt: float = 1.8,
+        alpha_pct: float = 100.0,
+        align=PP_ALIGN.LEFT,
+        valign=MSO_ANCHOR.TOP,
+        letter_spacing_pt: float = 0.0,
+        line_spacing: float = 1.2,
+        rot_deg: float = 0.0,
+        max_lines: Optional[int] = None,
+        morph_id: Optional[str] = None,
+    ):
+        """
+        Create a true PowerPoint-visible hollow-outline textbox.
+        Defaults to `line_spacing=1.2` (matching `add_text()` / `add_gradient_text()`
+        for 0.0 px vertical alignment) and `bold=False` for single-weight `Anton`.
+        Automatically tagged for clean `audit_layout_geometry()` overlay handling.
+        """
+        fname = font_name or self.theme.get("font_display", "Montserrat")
+        actual_bold = (fname.strip().lower() != "anton") if bold is None else bool(bold)
+        ocol = outline_hex or self.theme["accent"]
+        tb = self.add_text(
+            slide, left, top, width, height, text,
+            font_name=fname, font_size=max(12.0, float(font_size)), bold=actual_bold,
+            color_hex=ocol, align=align, valign=valign,
+            letter_spacing_pt=letter_spacing_pt, line_spacing=line_spacing,
+            rot_deg=rot_deg, max_lines=max_lines,
+        )
+        for p in tb.text_frame.paragraphs:
+            for r in p.runs:
+                set_text_hollow(r, ocol, width_pt=width_pt, alpha_pct=alpha_pct)
+        if morph_id:
+            low = morph_id.lower()
+            has_tag = any(t in low for t in ("_ghost", "ghost_", "_hollow", "_echo", "_overlay"))
+            mid = morph_id if has_tag else f"{morph_id}_hollow"
+            set_morph_name(tb, mid, slide=slide)
+        else:
+            tb.name = "hollow_text_overlay"
+        return tb
+
+    def add_gradient_text(
+        self,
+        slide,
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        text: str,
+        top_hex: str,
+        bot_hex: str,
+        angle_deg: float = 90.0,
+        **kwargs,
+    ):
+        """Create a textbox filled with a clean 2-stop linear gradient."""
+        tb = self.add_text(slide, left, top, width, height, text, color_hex=top_hex, **kwargs)
+        for p in tb.text_frame.paragraphs:
+            for r in p.runs:
+                set_text_gradient(r, top_hex, bot_hex, angle_deg=angle_deg)
+        return tb
+
+    def add_hollow_sandwich(
+        self,
+        slide,
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        text: str,
+        place_subject=None,
+        font_name: str = "Anton",
+        font_size: float = 110.0,
+        bold: bool = False,
+        top_hex: str = "#FFFFFF",
+        bot_hex: str = "#7DD3FC",
+        angle_deg: float = 90.0,
+        outline_hex: str = "#FFFFFF",
+        outline_width_pt: float = 2.0,
+        outline_alpha_pct: float = 96.0,
+        echo_hex: Optional[str] = None,
+        echo_dx: float = -0.10,
+        echo_dy: float = 0.10,
+        echo_width_pt: float = 1.3,
+        echo_alpha_pct: float = 40.0,
+        align=PP_ALIGN.CENTER,
+        valign=MSO_ANCHOR.TOP,
+        letter_spacing_pt: float = 5.0,
+        line_spacing: float = 1.2,
+        shadow: bool = True,
+        morph_prefix: Optional[str] = None,
+    ):
+        """
+        Build a pixel-locked 3-layer Hollow-over-Solid editorial sandwich (L8):
+          1. Optional offset hollow echo layer (back)
+          2. Solid linear-gradient display headline (behind subject)
+          3. `place_subject(slide)` callback (cutout/pop-out portrait or product)
+          4. Exact matching hollow white outline layer (in front of subject, 0.0 px offset)
+        Forces identical `font_name`, `font_size`, `bold` (False for Anton),
+        `letter_spacing_pt`, and `line_spacing` with NO `max_lines` auto-shrink drift.
+        Returns `(echo_tb, solid_tb, subject_result, hollow_tb)`.
+        """
+        actual_bold = False if font_name.strip().lower() == "anton" else bool(bold)
+        common = dict(
+            font_name=font_name,
+            font_size=float(font_size),
+            bold=actual_bold,
+            align=align,
+            valign=valign,
+            letter_spacing_pt=float(letter_spacing_pt),
+            line_spacing=float(line_spacing),
+            max_lines=None,
+        )
+        echo_tb = None
+        if echo_hex:
+            echo_tb = self.add_hollow_text(
+                slide, left + echo_dx, top + echo_dy, width, height, text,
+                outline_hex=echo_hex, width_pt=echo_width_pt, alpha_pct=echo_alpha_pct,
+                morph_id=f"{morph_prefix}_echo" if morph_prefix else None,
+                **common,
+            )
+        solid_tb = self.add_gradient_text(
+            slide, left, top, width, height, text,
+            top_hex=top_hex, bot_hex=bot_hex, angle_deg=angle_deg,
+            shadow=shadow,
+            morph_id=f"{morph_prefix}_solid" if morph_prefix else None,
+            **common,
+        )
+        subj_res = place_subject(slide) if callable(place_subject) else None
+        hollow_tb = self.add_hollow_text(
+            slide, left, top, width, height, text,
+            outline_hex=outline_hex, width_pt=outline_width_pt, alpha_pct=outline_alpha_pct,
+            morph_id=f"{morph_prefix}_hollow" if morph_prefix else None,
+            **common,
+        )
+        return echo_tb, solid_tb, subj_res, hollow_tb
+
+    def add_script_accent(
+        self,
+        slide,
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        text: str,
+        font_name: Optional[str] = None,
+        font_size: float = 28.0,
+        bold: bool = True,
+        italic: bool = True,
+        color_hex: Optional[str] = None,
+        align=PP_ALIGN.LEFT,
+        valign=MSO_ANCHOR.TOP,
+        max_lines: Optional[int] = 1,
+        morph_id: Optional[str] = None,
+    ):
+        """
+        Add a mixed-case calligraphic script accent (e.g., Dancing Script).
+        NEVER pass ALL CAPS text or place on pills; tagged as intentional overlay.
+        """
+        fname = font_name or self.theme.get("font_script", "Dancing Script")
+        col = color_hex or self.theme["accent"]
+        tb = self.add_text(
+            slide, left, top, width, height, text,
+            font_name=fname, font_size=max(16.0, float(font_size)),
+            bold=bold, italic=italic, color_hex=col,
+            align=align, valign=valign, max_lines=max_lines,
+        )
+        if morph_id:
+            low = morph_id.lower()
+            mid = morph_id if ("_overlay" in low or "_ghost" in low) else f"{morph_id}_overlay"
+            set_morph_name(tb, mid, slide=slide)
+        else:
+            tb.name = "script_accent_overlay"
+        return tb
+
+    def add_fade_pill(
+        self,
+        slide,
+        left: float,
+        top: float,
+        width: float,
+        height: float,
+        color_hex: Optional[str] = None,
+        direction: str = "left_to_right",
+        alpha_pct: float = 88.0,
+        mid_hex: Optional[str] = None,
+        morph_id: Optional[str] = None,
+    ):
+        """Miên editorial stadium capsule fading smoothly to 0% alpha (rules, dividers, edge accents)."""
+        ang_map = {
+            "left_to_right": 0,
+            "top_to_bottom": 5400000,
+            "right_to_left": 10800000,
+            "bottom_to_top": 16200000,
+        }
+        if direction not in ang_map:
+            raise ValueError(f"Unknown direction '{direction}'. Use {list(ang_map.keys())}")
+        col = _clean_hex(color_hex or self.theme["accent"])
+        mcol = _clean_hex(mid_hex) if mid_hex else col
+        shp = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height)
+        )
+        if len(shp.adjustments) > 0:
+            shp.adjustments[0] = 0.5
+        spPr = shp._element.spPr
+        for tag in ("a:noFill", "a:solidFill", "a:gradFill"):
+            el = spPr.find(qn(tag))
+            if el is not None:
+                spPr.remove(el)
+        a0 = int(max(0.0, min(100.0, float(alpha_pct))) * 1000)
+        grad_xml = (
+            f'<a:gradFill {nsdecls("a")} flip="none" rotWithShape="1">'
+            f'  <a:gsLst>'
+            f'    <a:gs pos="0"><a:srgbClr val="{col}"><a:alpha val="{a0}"/></a:srgbClr></a:gs>'
+            f'    <a:gs pos="50000"><a:srgbClr val="{mcol}"><a:alpha val="{int(a0 * 0.48)}"/></a:srgbClr></a:gs>'
+            f'    <a:gs pos="100000"><a:srgbClr val="{mcol}"><a:alpha val="0"/></a:srgbClr></a:gs>'
+            f'  </a:gsLst>'
+            f'  <a:lin ang="{ang_map[direction]}" scaled="1"/>'
+            f'</a:gradFill>'
+        )
+        spPr.append(parse_xml(grad_xml))
+        set_shape_border(shp, None)
+        clear_shadow(shp)
+        if morph_id:
+            set_morph_name(shp, morph_id, slide=slide)
+        return shp
+
+    def add_sparkle(
+        self,
+        slide,
+        left: float,
+        top: float,
+        size: float = 0.34,
+        color_hex: Optional[str] = None,
+        alpha_pct: float = 85.0,
+        morph_id: Optional[str] = None,
+    ):
+        """Add a crisp 4-point editorial sparkle star."""
+        shp = slide.shapes.add_shape(
+            MSO_SHAPE.STAR_4_POINT, Inches(left), Inches(top), Inches(size), Inches(size)
+        )
+        if len(shp.adjustments) > 0:
+            shp.adjustments[0] = 0.16
+        set_shape_fill_alpha(shp, color_hex or self.theme["accent"], alpha_pct=alpha_pct)
+        set_shape_border(shp, None)
+        clear_shadow(shp)
+        if morph_id:
+            set_morph_name(shp, morph_id, slide=slide)
+        return shp
+
+    def add_palette_dots(
+        self,
+        slide,
+        left: float,
+        top: float,
+        colors: List[str],
+        size: float = 0.17,
+        gap: float = 0.09,
+        vertical: bool = True,
+        alpha_pct: float = 94.0,
+    ):
+        """Add a compact vertical or horizontal row of circular palette accent dots."""
+        out = []
+        for i, c in enumerate(colors):
+            dx = 0.0 if vertical else i * (size + gap)
+            dy = i * (size + gap) if vertical else 0.0
+            out.append(
+                self.add_glass_card(
+                    slide, left + dx, top + dy, size, size,
+                    fill_hex=c, alpha_pct=alpha_pct, border_hex=None,
+                    shape_type=MSO_SHAPE.OVAL, shadow=False,
+                )
+            )
+        return out
+
+    def add_editorial_header(
+        self,
+        slide,
+        section_num: str,
+        eyebrow: str,
+        title: str,
+        page_num: int,
+        total_pages: int = 16,
+        dark: bool = True,
+        script_note: Optional[str] = None,
+        anim=None,
+        morph_header: bool = False,
+    ):
+        """
+        Editorial header with subtle hollow section numeral safely offset left of
+        eyebrow/H1 (preventing glyph collision with the first letter of H1),
+        single-line H1 auto-fit, fade-pill rule, page counter, sparkle, and optional script note.
+        """
+        pri = self.theme["accent"] if dark else self.theme["primary"]
+        hot = self.theme["accent_hot"] if dark else self.theme.get("accent_hot", pri)
+        title_col = self.theme["text_on_dark"] if dark else self.theme["text_title"]
+        idx_col = "#7DD3FC" if dark else self.theme["text_muted"]
+        gn = self.add_hollow_text(
+            slide, 0.50, 0.10, 1.55, 1.20, section_num,
+            font_name=self.theme["font_display"], font_size=56.0, bold=True,
+            outline_hex=pri, width_pt=1.25, alpha_pct=24.0 if dark else 16.0,
+            morph_id="hdr_num_hollow" if morph_header else None,
+        )
+        eye = self.add_text(
+            slide, 1.62, 0.34, 8.05, 0.32, eyebrow.upper(),
+            font_name=self.theme["font_eyebrow"], font_size=12.0, bold=True,
+            color_hex=pri, letter_spacing_pt=2.0, max_lines=1,
+            morph_id="hdr_eye" if morph_header else None,
+        )
+        h1 = self.add_text(
+            slide, 1.62, 0.64, 9.25, 0.62, title.upper(),
+            font_name=self.theme["font_display"], font_size=24.0, bold=True,
+            color_hex=title_col, letter_spacing_pt=0.4, max_lines=1, min_font_size=17.0,
+            morph_id="hdr_h1" if morph_header else None,
+        )
+        line = self.add_fade_pill(
+            slide, 0.62, 1.38, 12.08, 0.042,
+            color_hex=pri, mid_hex=hot, direction="left_to_right", alpha_pct=86.0,
+            morph_id="hdr_line" if morph_header else None,
+        )
+        idx_txt = self.add_text(
+            slide, 11.40, 0.40, 1.30, 0.36, f"{int(page_num):02d} / {int(total_pages):02d}",
+            font_name=self.theme["font_eyebrow"], font_size=12.0, bold=True,
+            color_hex=idx_col, align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE, max_lines=1,
+            morph_id="hdr_idx" if morph_header else None,
+        )
+        sp = self.add_sparkle(slide, 12.48, 0.84, size=0.24, color_hex=pri, alpha_pct=78.0)
+        if anim is not None and not morph_header:
+            anim.add([gn, sp], direction="fade", delay_ms=15, duration_ms=320)
+            anim.add([eye, h1], direction="left", delay_ms=35, duration_ms=380, distance=0.10)
+            anim.add(line, direction="wipe_r", delay_ms=65, duration_ms=360)
+        sn = None
+        if script_note:
+            sn = self.add_script_accent(
+                slide, 9.05, 0.82, 3.25, 0.48, script_note,
+                font_size=26.0, color_hex=idx_col if dark else pri,
+                align=PP_ALIGN.RIGHT, max_lines=1,
+            )
+            if anim is not None:
+                anim.add(sn, direction="fade", delay_ms=95, duration_ms=360)
+        return {"num": gn, "eyebrow": eye, "h1": h1, "line": line, "index": idx_txt, "sparkle": sp, "script": sn}
+
+    def add_crosshair_grid(
+        self,
+        slide,
+        items: List[Tuple[str, str, str, str, str, Optional[str]]],
+        left: float = 0.62,
+        top: float = 1.82,
+        width: float = 12.08,
+        height: float = 5.06,
+        dark: bool = False,
+        line_hex: Optional[str] = None,
+        anim=None,
+    ):
+        """
+        Box-free 2x2 editorial crosshair grid (L26 — anti box-itis).
+        `items`: 4 tuples of `(num, eyebrow, heading, body, tags, accent_hex)`.
+        """
+        lcol = line_hex or (self.theme["accent"] if dark else self.theme["primary"])
+        hcol = self.theme["text_on_dark"] if dark else self.theme["text_title"]
+        bcol = "#E6F0FC" if dark else self.theme["text_body"]
+        mid_x = left + width / 2.0
+        mid_y = top + height / 2.0
+        xh = self.add_fade_pill(slide, left, mid_y, width, 0.024, color_hex=lcol, direction="left_to_right", alpha_pct=36.0)
+        xv = self.add_fade_pill(slide, mid_x, top, 0.024, height, color_hex=lcol, direction="top_to_bottom", alpha_pct=36.0)
+        xsp = self.add_sparkle(slide, mid_x - 0.17, mid_y - 0.17, size=0.34, color_hex=lcol, alpha_pct=88.0)
+        if anim is not None:
+            anim.add([xh, xv], direction="fade", delay_ms=45, duration_ms=340)
+            anim.add(xsp, direction="zoom", delay_ms=100, duration_ms=320)
+
+        half_w = width / 2.0 - 0.42
+        half_h = height / 2.0 - 0.30
+        out = []
+        for idx, item in enumerate(items[:4]):
+            num, ey, hd, bd, tg, acol = item
+            col = acol or lcol
+            qx = left if idx % 2 == 0 else mid_x + 0.46
+            qy = top + 0.06 if idx < 2 else mid_y + 0.30
+            gn = self.add_hollow_text(
+                slide, qx, qy - 0.10, 1.25, 1.00, num,
+                font_name=self.theme["font_display"], font_size=48.0, bold=True,
+                outline_hex=col, width_pt=1.6, alpha_pct=86.0,
+            )
+            tx = qx + 1.15
+            tw = max(2.2, half_w - 1.15)
+            pe = self.add_text(slide, tx, qy + 0.02, tw, 0.30, ey.upper(), font_name=self.theme["font_eyebrow"], font_size=12.0, bold=True, color_hex=col, letter_spacing_pt=1.3, max_lines=1)
+            ph = self.add_text(slide, tx, qy + 0.34, tw, 0.38, hd, font_name=self.theme["font_display"], font_size=15.5, bold=True, color_hex=hcol, max_lines=1)
+            pb = self.add_text(slide, tx, qy + 0.74, tw, max(0.85, half_h - 1.12), bd, font_size=12.2, color_hex=bcol, line_spacing=1.20)
+            ptg = self.add_text(slide, tx, qy + half_h - 0.34, tw, 0.30, tg, font_name=self.theme["font_eyebrow"], font_size=12.0, bold=True, color_hex=col, max_lines=1)
+            if anim is not None:
+                dl = 65 + idx * 65
+                anim.add([gn, pe, ph], direction="float_u", delay_ms=dl, duration_ms=360)
+                anim.add([pb, ptg], direction="fade", delay_ms=dl + 70, duration_ms=340)
+            out.append((gn, pe, ph, pb, ptg))
+        return {"h_line": xh, "v_line": xv, "sparkle": xsp, "quadrants": out}
+
+    def add_open_columns(
+        self,
+        slide,
+        items: List[Tuple[str, Optional[str], str, str, Optional[str], Optional[str]]],
+        left: float = 0.62,
+        top: float = 2.86,
+        width: float = 12.08,
+        height: float = 3.10,
+        dark: bool = False,
+        divider_hex: Optional[str] = None,
+        anim=None,
+    ):
+        """
+        Box-free 3-to-4 open editorial columns (L27 — anti box-itis) separated by vertical fade-pills.
+        `items`: list of `(num, script_label_or_None, title, body, tags_or_None, accent_hex)`.
+        """
+        n = max(1, len(items))
+        gap = 0.38
+        cw = (width - gap * (n - 1)) / float(n)
+        dcol = divider_hex or (self.theme["accent"] if dark else self.theme["primary"])
+        hcol = self.theme["text_on_dark"] if dark else self.theme["text_title"]
+        bcol = "#E6F0FC" if dark else self.theme["text_body"]
+        out = []
+        for i, (num, sc_lbl, title, body, tags, acol) in enumerate(items):
+            col = acol or dcol
+            px = left + i * (cw + gap)
+            if i > 0:
+                vd = self.add_fade_pill(slide, px - gap / 2.0, top + 0.16, 0.022, max(0.8, height - 0.30), color_hex=dcol, direction="top_to_bottom", alpha_pct=30.0)
+                if anim is not None:
+                    anim.add(vd, direction="fade", delay_ms=100 + i * 60, duration_ms=280)
+            gn = self.add_hollow_text(
+                slide, px, top, 1.40, 1.10, num,
+                font_name=self.theme["font_display"], font_size=56.0, bold=True,
+                outline_hex=col, width_pt=1.7, alpha_pct=88.0,
+            )
+            sc = None
+            if sc_lbl:
+                sc = self.add_script_accent(
+                    slide, px + 1.12, top + 0.28, max(1.2, cw - 1.12), 0.48, sc_lbl,
+                    font_size=24.0, color_hex=col, max_lines=1,
+                )
+            bar = self.add_fade_pill(slide, px, top + 1.04, min(2.80, cw * 0.78), 0.052, color_hex=col, direction="left_to_right", alpha_pct=88.0)
+            tt = self.add_text(slide, px, top + 1.22, cw, 0.34, title.upper(), font_name=self.theme["font_display"], font_size=13.5, bold=True, color_hex=hcol, letter_spacing_pt=0.7, max_lines=1)
+            body_h = max(0.75, height - (1.96 if tags else 1.62))
+            dd = self.add_text(slide, px, top + 1.58, cw, body_h, body, font_size=12.4, color_hex=bcol, line_spacing=1.24)
+            tg = None
+            if tags:
+                tg = self.add_text(slide, px, top + height - 0.34, cw, 0.30, tags, font_name=self.theme["font_eyebrow"], font_size=12.0, bold=True, color_hex=col, max_lines=1)
+            if anim is not None:
+                dl = 100 + i * 70
+                grp = [x for x in (gn, sc, tt) if x is not None]
+                anim.add(grp, direction="float_u", delay_ms=dl, duration_ms=360)
+                anim.add(bar, direction="wipe_r", delay_ms=dl + 40, duration_ms=280)
+                anim.add([x for x in (dd, tg) if x is not None], direction="fade", delay_ms=dl + 70, duration_ms=340)
+            out.append((gn, sc, bar, tt, dd, tg))
+        return out
+
     def save(self, out_path: str) -> str:
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         self.prs.save(out_path)
@@ -4016,6 +4946,10 @@ def _measure_shape_text(shp) -> Optional[Dict]:
     min_font_pt = 999.0
     has_playfair_digits = False
     has_tall_vn_diacritics = False
+    non_empty_runs = 0
+    hollow_runs = 0
+    has_hollow_order_bug = False
+    has_script_allcaps = False
 
     n_paras = len(tf.paragraphs)
     for p_idx, p in enumerate(tf.paragraphs):
@@ -4048,6 +4982,19 @@ def _measure_shape_text(shp) -> Optional[Dict]:
                     has_playfair_digits = True
                 if f_size >= 48.0 and any(ch in _TALL_VN_DIACRITICS for ch in r.text):
                     has_tall_vn_diacritics = True
+                if r.text.strip():
+                    non_empty_runs += 1
+                    if rPr is not None:
+                        tags = [ch.tag for ch in rPr]
+                        ln_tag, nf_tag = qn("a:ln"), qn("a:noFill")
+                        if ln_tag in tags and nf_tag in tags:
+                            hollow_runs += 1
+                            if tags.index(nf_tag) < tags.index(ln_tag):
+                                has_hollow_order_bug = True
+                    if "dancing" in (f_name or "").lower():
+                        letters = [ch for ch in r.text if ch.isalpha()]
+                        if len(letters) >= 4 and all(ch.isupper() for ch in letters):
+                            has_script_allcaps = True
 
         ls = p.line_spacing if p.line_spacing else 1.2
         if hasattr(ls, "pt"):
@@ -4075,6 +5022,10 @@ def _measure_shape_text(shp) -> Optional[Dict]:
         ink_top = y
     ink_bot = ink_top + total_h
 
+    body_pr = tf._txBody.find(qn("a:bodyPr"))
+    is_warped = body_pr is not None and body_pr.find(qn("a:prstTxWarp")) is not None
+    is_hollow = non_empty_runs > 0 and hollow_runs == non_empty_runs
+
     return {
         "shape": shp,
         "name": shp.name or "",
@@ -4089,6 +5040,10 @@ def _measure_shape_text(shp) -> Optional[Dict]:
         "min_pt": min_font_pt if min_font_pt < 999 else 0.0,
         "playfair_digits": has_playfair_digits,
         "tall_vn_diacritics": has_tall_vn_diacritics,
+        "is_hollow": is_hollow,
+        "is_warped": is_warped,
+        "has_hollow_order_bug": has_hollow_order_bug,
+        "has_script_allcaps": has_script_allcaps,
         "is_textbox": shp.shape_type == 17,  # TEXT_BOX
         "rot": float(shp.rotation or 0.0),
     }
@@ -4169,6 +5124,14 @@ def audit_layout_geometry(prs: Presentation) -> Dict:
         def _is_ghost_numeral(inf: Dict) -> bool:
             txt = inf["text"].strip()
             nm = (inf.get("name") or "").lower()
+            if inf.get("is_hollow") or inf.get("is_warped"):
+                return True
+            if txt in ("“", "”", '"', "«", "»", "‘", "’") and inf["max_pt"] >= 32.0:
+                return True
+            if inf["max_pt"] >= 16.0 and any(
+                tag in nm for tag in ("_hollow", "_echo", "_overlay", "_decor", "_quote", "hollow_", "echo_", "script_accent", "decor_")
+            ):
+                return True
             if ("_ghost" in nm or "ghost_" in nm) and inf["max_pt"] >= 28.0:
                 return True
             if inf["max_pt"] >= 80.0 and len(txt) <= 6:
@@ -4232,6 +5195,20 @@ def audit_layout_geometry(prs: Presentation) -> Dict:
                 )
                 flagged_slides.add(s_idx)
 
+            # 5b. Hollow text OOXML child-order guard (<a:ln> MUST precede <a:noFill/>)
+            if info.get("has_hollow_order_bug"):
+                warnings.append(
+                    f"Slide {s_idx}: OOXML <a:noFill/> precedes <a:ln> — PowerPoint hides hollow strokes unless <a:ln> is index 0 (use set_text_hollow()) on {info['preview']!r}"
+                )
+                flagged_slides.add(s_idx)
+
+            # 5c. Calligraphic script ALL-CAPS guard (Dancing Script is unreadable in ALL CAPS)
+            if info.get("has_script_allcaps"):
+                warnings.append(
+                    f"Slide {s_idx}: Dancing Script used in ALL CAPS — switch to mixed-case or a geometric sans font on {info['preview']!r}"
+                )
+                flagged_slides.add(s_idx)
+
         # Check 2. Pairwise text-to-text rendered ink overlap
         for i in range(len(text_infos)):
             a = text_infos[i]
@@ -4292,6 +5269,7 @@ def audit_motion_diversity(prs: Presentation) -> Dict:
         "!!segring", "!!sweep_lens", "!!scar", "!!chevhero", "!!matte_fg",
         "!!swot", "!!swave", "!!slolli", "!!scurve", "!!ohtoc",
         "!!mega_bg", "!!fly_prop", "!!dial_wheel", "!!hero_prop", "!!shard", "!!acc_",
+        "!!mien", "!!hollow", "!!popout",
     )
     signature_ids = set()
 

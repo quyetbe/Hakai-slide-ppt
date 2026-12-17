@@ -8,12 +8,14 @@ description: >-
   showcases, bilingual cuisine, or TikTok-style Morph slide decks
   (Hakai-slide-ppt V3 standard). Produces native .pptx files only (never HTML/web
   slides), distilled from 85 studio videos (47 newly dissected scene-by-scene)
-  with 21 tonal presets, 4 pacing profiles, 22 Office 16 COM-verified transitions,
-  30+ Morph/bridge/diagram choreographies (M1-M33, B1-B5, K1-K7, A1-A3), 25+ layouts,
-  real-photo-first sourcing, full-bleed tonal worlds & smooth dark-to-light bridges,
-  uniform calm cards, zero-jump SmoothEnd entrances, interactive active-red Morph
-  timelines, symmetric opening/closing motifs, projector-ready typography (>=12pt),
-  and zero-flicker 60fps Morph.
+  with 22 tonal presets (P1-P21 + editorial-dark, incl. Miên editorial poster
+  mode with 3-tier auto-routing), 4 pacing profiles, 22 Office 16 COM-verified
+  transitions, 30+ Morph/bridge/diagram choreographies (M1-M34, B1-B5, K1-K7,
+  A1-A3), 27 layouts (L01-L27), real-photo-first sourcing, full-bleed tonal
+  worlds & smooth dark-to-light bridges, uniform calm cards, de-boxed editorial
+  grids, zero-jump SmoothEnd entrances, interactive active-red Morph timelines,
+  symmetric opening/closing motifs, projector-ready typography (>=12pt), and
+  zero-flicker 60fps Morph.
 ---
 
 # Hakai-slide-ppt V3 — Cinematic Native PowerPoint Morph Skill (Pure `.pptx`, No HTML)
@@ -29,7 +31,7 @@ Distilled from **85 studio Vietnamese PowerPoint showcase videos** (41 original 
    - **Seamless Overlays**: Feathered mist/cloud PNG overlays MUST use smooth `cos^2` alpha falloff (`make_feathered_mist()`) so zero rectangular seams appear.
    - **Never** leave empty gray placeholder rectangles or raw unblended boxy stock photos on a slide.
 3. **Full-Bleed Tonal Cohesion, Smooth Polarity Bridges (`B1–B5`) & Calm Uniform Cards**:
-   - Pick **1 Style Preset** (`21 presets` across `P1`–`P20` + `editorial-dark`) from [references/style-presets.md](./references/style-presets.md) and lock the entire deck to one unified visual world.
+   - Pick **1 Style Preset** (`22 presets` across `P1`–`P21` + `editorial-dark`) from [references/style-presets.md](./references/style-presets.md) and lock the entire deck to one unified visual world.
    - **Full-Bleed Atmospheric Continuity (`25/47` videos = Single-World 100%)**: For storytelling, history, revolution, gala/awards, culture, nature, eco, cuisine, and travel decks, preserve the rich full-bleed background atmosphere matching Slide 1 across ALL slides (e.g., Full Velvet Crimson for Revolutionary/Patriotic, Full Tropical Ocean-Sky Blue for Coastal Travel, Full Blurred Emerald Forest for Eco-Tourism, Full Burgundy Bokeh for Year-End Gala, Full Antique Bronze-Gold / Obsidian Scroll for Historical Dynasties, Warm Broth Cream + morphing burgundy block `B4` for Cuisine).
    - **Mandatory Smooth Bridge for Dark ↔ Light Shifts (`18/47` videos)**: Whenever an academic thesis, report, or bold-cover deck transitions from a dark Cover/Closing/Divider into a crisp light editorial canvas (`P1`, `P2`, `P11`, `P12`, `P16`, `P18`, `P20`), **NEVER jump abruptly** — ALWAYS bridge via **`B1` `add_bezel_bridge()`** (3-stage Dark → `88%` inset white card → `100%` light), **`B2` `add_tonal_curtain_bridge()`** (5-shade vertical curtain), **`B3` `add_split_circle_iris()`**, **`B4` `add_morph_block_panel()`**, **`B5` `add_band_inversion_bg()`**, **`M19` `add_curtain_pair()`**, or native **`blinds`** (`orientation="vert"`).
    - **Uniform Calm Card Hierarchy (NO Random Dark/Inverted Cards)**: Never randomly invert one card on a slide to a harsh dark/saturated block without semantic meaning. Keep all sibling cards uniform and calm; reserve focal accent color (e.g., royal red/crimson) strictly for **active semantic focus** — such as the **active year pill & growing red progress track** on an interactive multi-slide Morph timeline, or explicit semantic **Hạn chế / Cảnh báo (`✕`)** badges!
@@ -83,7 +85,7 @@ Distilled from **85 studio Vietnamese PowerPoint showcase videos** (41 original 
 
 Execute these 6 steps in order for every presentation request:
 
-### Step 1 — Select Style Preset & Full-Bleed World (21 Presets)
+### Step 1 — Select Style Preset & Full-Bleed World (22 Presets)
 Match the user's topic to one preset in [references/style-presets.md](./references/style-presets.md):
 
 | Topic Domain | Default Preset | Background Mode | Signature Motion & Layouts |
@@ -107,6 +109,18 @@ Match the user's topic to one preset in [references/style-presets.md](./referenc
 | Coastal Sand / Tropical Island Travelogue *(V3)* | **P18 `phu-quoc-sand-coral`** | Light Beach Sand `#E6DFD6` + Turquoise Ocean Bookends | Prop Curtain (`M19`) + `Drape` Transition + Curved Horizon |
 | Clean-Tech / Solar Energy / ESG Daylight *(V3)* | **P19 `solar-daylight-eco`** | **100% Sunlit Cloud-White** `#F2F4F1` + Sky Wash | 4-Corner Blurred Leaf Frame (`M17`) + Roof Sandwich (`L1`) |
 | East-Asian Ink-Wash Academic / Literature *(V3)* | **P20 `celadon-ink-scroll`** | Misty Sky-to-Cream + Crimson Palace Door Dividers | Scroll Rollers / Brush Reveal (`A1`) + Carved Doors (`M20`) |
+| Profile / CV / Portfolio, Products / Brand / F&B, Single-Subject Biography *(V3.1)* | **P21 `mien-editorial`** | Alternating Deep Cobalt Navy ↔ Graph-Paper Light (bridged via `blinds`/Morph) | 3D Circle Pop-Out (`M34`), Hollow-over-Solid Sandwich (`L8`), Fade-Pills, Crosshair Grid (`L26`), Open Columns (`L27`) |
+
+#### Step 1B — Miên Editorial Auto-Routing (`full` / `hybrid` / `off`)
+Before choosing decorative motifs, resolve the Miên editorial tier automatically via `mk.resolve_editorial_mode(topic_or_prompt, override=...)` (or match the table below — **manual user override always wins**):
+
+| Tier | Trigger Domains | Allowed Treatment |
+|---|---|---|
+| **`full`** | Profile / CV / Portfolio, Speaker intro, Products / Brand / F&B / Fashion, Pitch deck, Single-subject portrait biography (e.g., *Phổ Nghi*), or explicit user request (*"Miên Design / kiểu tạp chí / poster"*) | Full `P21 mien-editorial` (or theme-matched palette): 3D circle pop-out (`M34`), 3-layer hollow-over-solid sandwich (`L8`), halftone burst/star, fade-pills, sparkles, palette dots, mixed-case `Dancing Script`, alternating Dark ↔ Light polarity (bridged smoothly), de-boxed `L26`/`L27`. |
+| **`hybrid`** | Travel, Culture, Cuisine, Festivals, Events/Gala, Modern BTL / course projects / demos (NOT KLTN) | Keep the domain's V3 preset (`P7–P9`, `P13–P15`, `P17–P18`, `P1` for BTL); borrow Miên **Cover / Section Divider** depth and **de-boxed layouts** (`L26` Crosshair Grid, `L27` Open Columns, hairline `fade-pill` dividers). **Omit** halftone stars, overlapping hollow titles, and `Dancing Script` on dense formula/code/chart interior slides. |
+| **`off`** *(default baseline)* | **KLTN / Khóa luận tốt nghiệp**, Graduation thesis (`ĐATN`), Financial / Audit / Board / Legal reports, Scientific papers, dense UML/ERD/tables | Strict V3 calm, authoritative academic/corporate styling (`snappy` / `standard`). **Zero** hollow-over-photo titles, halftone stars, or calligraphic script. |
+
+- **Epic History vs. Biography Priority Rule**: Revolutionary, campaign, or dynasty-scale topics (*Cách mạng Tháng 8, Khởi nghĩa Lam Sơn, Triều đại, Quốc khánh 2/9*) default to **`off`** (preserving full-bleed `P5 patriotic-crimson` or `P10 imperial-bronze` cinematic worlds). Only single-person portrait biographies or explicit user requests activate **`full`**.
 
 ### Step 2 — Storyboard Slide-by-Slide (Scale Cleanly to Any Length)
 Plan the full slide deck (typically **14–22 slides** for storytelling/thematic showcases, **18–28+ slides** for 5-chapter university theses) using [references/morph-and-layouts.md](./references/morph-and-layouts.md):
@@ -139,7 +153,7 @@ import pptx_morph_kit as mk
 ```
 - Invoke via `python path/to/build_deck.py`.
 - Initialize `deck = mk.MorphDeck(preset, pacing="snappy" | "pop" | "standard" | "cinematic")` matching the topic's energy.
-- Use verified Vietnamese-safe Windows fonts (`Montserrat`, `Be Vietnam Pro`, `Plus Jakarta Sans`, `Barlow Condensed`, `Oswald`, `Lora`). Reserve `Playfair Display` strictly for purely alphabetical titles with ZERO digits.
+- Use verified Vietnamese-safe Windows fonts (`Montserrat`, `Be Vietnam Pro`, `Plus Jakarta Sans`, `Barlow Condensed`, `Oswald`, `Lora`, plus `Anton` and `Dancing Script` for `mien-editorial` display accents). Always pass `bold=False` on single-weight `Anton`; reserve `Dancing Script` strictly for **short mixed-case accents** (NEVER `ALL CAPS` or pills); reserve `Playfair Display` strictly for purely alphabetical titles with ZERO digits.
 - Pass `max_lines=1` to `deck.add_text()` on all slide H1 headings, TOC card titles, timeline labels, and single-line card headings so real-TTF auto-fit guarantees zero accidental 2-line overlaps.
 - Combine **real Studio Morph Choreographies** (V2 `M1–M15` + V3 `M16–M33`, `B1–B5`, `K1–K7`, `A2–A3`, including `make_blurred_prop()` for bokeh/matte-close assets and `adv_after_ms` on intermediate curtain bridge slides) with **varied Office 16 transitions** (`morph` with `byObject`, `drape`, `page_curl`, `curtains`, `blinds`, `circle`, `cube`, `box`, `rotate`, `gallery`, `reveal`, `zoom`, `split`, `push`, `flythrough`, `doors`, `cover`/`uncover`, `flip`, `switch`, `wipe`).
 - Set explicit `!!` morph IDs on all persistent backgrounds, clouds/watermarks, headers, timeline tracks/dots, accordion cards, rolling dishes/props, dial wheels, shards, and gallery siblings (keep galleries upright `0°` — no Polaroid→Bento scattering).
@@ -191,8 +205,11 @@ This single gate automatically blocks: Morph ID conflicts & double-jumps, `< 12.
 | Using `morph:byWord` / `byChar` or `zoom`/`arc` on textboxes | Letters/words jump chaotically across the slide or text lines reflow/hop | Always use `morph_option="byObject"` on content slides; keep `zoom`/`grow_turn`/`arc` strictly on photos & graphic badges (enforced automatically by `SlideAnimator` + `audit_layout_geometry()`) |
 | Monotone transitions/animations (`Morph byObject` + `Glide [2, 10]` on every slide) | Different decks feel kinetically identical despite new colors & photos | Mix `pacing` (`snappy`/`pop`/`standard`/`cinematic`), >= 2–3 clean transitions (`drape`, `page_curl`, `blinds`, `cube`, `box`, `circle`, `rotate`, `gallery`, `reveal`, `zoom`, `split`, `cover`, `uncover`, `wipe`, `flythrough`, `doors`, `flip`, `switch`), `SlideAnimator.add_layered()`, and V2/V3 helpers (`M1–M33`, `B1–B5`, `K1–K7`, `A2–A3`) — avoid Polaroid→Bento photo-rearranging |
 | Delivering `.pptx` without `audit_all()` + PowerPoint COM PNG check | Hidden wrapping, overflow, corner, or XML bugs in live PowerPoint | Always pass `mk.audit_all(prs)` (`0 errors`) + Office 16 COM + `export_slides_png()` + visual `read_file` QA |
+| Putting `<a:noFill/>` before `<a:ln>` or mismatching `line_spacing` on hollow text | PowerPoint silently hides hollow strokes, or the front outline floats ~15–30 px above the solid gradient fill | Always use `set_text_hollow()` (`<a:ln>` at index `0`, `<a:noFill/>` at index `1`) and `deck.add_hollow_sandwich()` (locks `font_size`, `bold`, `letter_spacing_pt`, and `line_spacing=1.2` with `max_lines=None`) |
+| Passing small integers (e.g., `65000`) to `textArchUp` `adj` | Curved subtitle renders upside down | Use `set_text_warp(shape, "textArchUp", 11800000)` (`adj` is in 1/60,000ths of a degree; `10800000` = 180°) |
+| Setting `Dancing Script` in ALL CAPS / `Anton` with `bold=True` / forcing Miên editorial onto KLTN | Unreadable pill text, fake-widened hollow mismatch, or overly decorative thesis slides | Keep `Dancing Script` strictly mixed-case (`add_script_accent()`), `Anton` with `bold=False` (or thinner stroke `1.5–1.6 pt` / `Montserrat Black` on heavy Vietnamese `Ạ/Ế` titles), and respect Step 1B `resolve_editorial_mode()` (`off` for KLTN) |
 
 ## Bundled References & Tools
-- [references/style-presets.md](./references/style-presets.md) — **21 complete `#HEX` tonal palettes** (`P1`–`P20` + `editorial-dark`), V3 Background Continuity Law, Vietnamese font pairings, projector font scale, and photo-grading rules.
-- [references/morph-and-layouts.md](./references/morph-and-layouts.md) — **4 Pacing Profiles** (`snappy`, `pop`, `standard`, `cinematic`), **22 Office 16 COM-verified Transitions**, 15 `SlideAnimator` motion modes & layered stagger recipes, **30+ Morph/bridge/geometry/diagram choreographies (`M1`–`M33`, `B1`–`B5`, `K1`–`K7`, `A1`–`A3`)**, 7 layering formulas (`L1`–`L7`), 25+ layouts (`L01`–`L25`), and **12 Conclusion (`E1`–`E12`) + 10 Closing (`T1`–`T10`) archetypes** distilled from all 85 sample videos.
-- [scripts/pptx_morph_kit.py](./scripts/pptx_morph_kit.py) — Reusable Python OOXML engine (V3) with 21 presets (`Lora` lining defaults), 4 Pacing Profiles, 22 Office 16 COM-verified Transitions (incl. `adv_after_ms` bridge auto-advance), 15 `SlideAnimator` motion modes + `add_layered()`, full `M1–M33` / `B1–B5` / `K1–K7` / `A2–A3` helpers, `make_blurred_prop`, `set_shape_preset_geom`, `set_text_alpha`, `set_rounded_corners`, `add_text(..., max_lines=1)` real-TTF auto-fit, unified `audit_all()` (Morph + Font Floor + Real-TTF Layout/Overlap + Motion Diversity incl. `p15:prstTrans`/`prism` & signature choreography tracking), COM PNG exporter, and `export_verification_sheets()` (`2×2` high-res QA).
+- [references/style-presets.md](./references/style-presets.md) — **22 complete `#HEX` tonal palettes** (`P1`–`P21` incl. `mien-editorial` + `editorial-dark`), V3 Background Continuity Law, Vietnamese font pairings (incl. `Anton` & `Dancing Script` guardrails), projector font scale, and photo-grading rules.
+- [references/morph-and-layouts.md](./references/morph-and-layouts.md) — **4 Pacing Profiles** (`snappy`, `pop`, `standard`, `cinematic`), **22 Office 16 COM-verified Transitions**, 15 `SlideAnimator` motion modes & layered stagger recipes, **30+ Morph/bridge/geometry/diagram choreographies (`M1`–`M34`, `B1`–`B5`, `K1`–`K7`, `A1`–`A3`)**, 8 layering formulas (`L1`–`L8`), 27 layouts (`L01`–`L27`, incl. de-boxed crosshair & open columns), and **12 Conclusion (`E1`–`E12`) + 10 Closing (`T1`–`T10`) archetypes** distilled from all 85 sample videos + Miên editorial study.
+- [scripts/pptx_morph_kit.py](./scripts/pptx_morph_kit.py) — Reusable Python OOXML engine (V3.1) with 22 presets (`Lora` lining defaults + `P21 mien-editorial`), `resolve_editorial_mode()` 3-tier auto-router, 4 Pacing Profiles, 22 Office 16 COM-verified Transitions (incl. `adv_after_ms` bridge auto-advance), 15 `SlideAnimator` motion modes + `add_layered()`, full `M1–M34` / `B1–B5` / `K1–K7` / `A2–A3` helpers, Miên editorial helpers (`set_text_hollow`, `set_text_gradient`, `set_text_warp`, `add_hollow_text`, `add_hollow_sandwich`, `add_script_accent`, `add_fade_pill`, `add_sparkle`, `add_palette_dots`, `add_editorial_header`, `add_crosshair_grid`, `add_open_columns`, `make_popout_circle_avatar`, `make_halftone_burst`, `make_halftone_star`, `make_editorial_grid_bg`), `make_blurred_prop`, `set_shape_preset_geom`, `set_text_alpha`, `set_rounded_corners`, `add_text(..., max_lines=1)` real-TTF auto-fit, unified `audit_all()` (Morph + Font Floor + Real-TTF Layout/Overlap incl. hollow/warped/script overlay awareness & OOXML order guard + Motion Diversity), COM PNG exporter, and `export_verification_sheets()` (`2×2` high-res QA).

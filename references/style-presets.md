@@ -1,10 +1,11 @@
-# Style Presets, Color Systems & Vietnamese Typography (P1–P20 · 21 Presets)
+# Style Presets, Color Systems & Vietnamese Typography (P1–P21 · 22 Presets)
 
-All 21 presets below (`P1`–`P20` plus `editorial-dark`) were distilled from **85 studio PowerPoint reference videos** (including the 47-video V3 scene-by-scene dissection: 30 brand-new unique decks + 17 variants) and calibrated for **100% cohesive tonal harmony** and **verified Vietnamese-ready fonts already installed on this machine**.
+All 22 presets below (`P1`–`P21` plus `editorial-dark`) were distilled from **85 studio PowerPoint reference videos** (including the 47-video V3 scene-by-scene dissection: 30 brand-new unique decks + 17 variants) and calibrated for **100% cohesive tonal harmony** and **verified Vietnamese-ready fonts already installed on this machine**.
 
 ## Installed Vietnamese-Ready Font Pool (Verified Local)
 - **Modern Geometric Sans**: `Montserrat` (Regular, SemiBold, Bold, ExtraBold, Black), `Be Vietnam Pro` (Regular, Medium, SemiBold, Bold, ExtraBold), `Plus Jakarta Sans` (Regular, SemiBold, Bold, ExtraBold)
-- **Tall Monumental Condensed**: `Barlow Condensed` (SemiBold, Bold, ExtraBold), `Oswald` (Medium, Bold), `Anton` (Regular)
+- **Tall Monumental Condensed**: `Barlow Condensed` (SemiBold, Bold, ExtraBold), `Oswald` (Medium, Bold), `Anton` (Regular — *single weight, ALWAYS pass `bold=False`; on giant Vietnamese titles with blocky stacked diacritics like `Ạ/Ế`, use `width_pt=1.5–1.6` hollow strokes or swap to `Montserrat` Black / `Oswald`*)
+- **Calligraphic Editorial Accent**: `Dancing Script` (SemiBold, Bold — *strictly short **mixed-case** accents via `add_script_accent()`; NEVER use in `ALL CAPS` or on eyebrow pills*)
 - **Classical Editorial Serif**: `Lora` (Regular, Bold — **primary serif default with uniform full-height lining numerals `0–9`**); `Playfair Display` (Regular, Bold, Black — *only for purely alphabetical titles with ZERO digits*)
 - **Fallback Safe System**: `Segoe UI`, `Bahnschrift`, `Georgia`, `Cambria`
 
@@ -214,6 +215,19 @@ All 21 presets below (`P1`–`P20` plus `editorial-dark`) were distilled from **
 - **Text**: Deep Jade `#1E564E` · Body `#233634` · On Dark `#FFFFFF`.
 - **Fonts**: Display `Lora` (Bold) · Body `Be Vietnam Pro`.
 - **Signature Motifs**: Horizontal/vertical unrolling scroll with paired wooden rollers (`A1`), synchronized calligraphy brush-stroke reveal (`A1`), crimson palace door section dividers (`M20`), circular vignette medallions.
+
+### P21 — `mien-editorial` *(V3.1 — Profile / CV / Portfolio, Products / Brand / F&B, Single-Subject Biography)*
+*Distilled from `@miendesign_05` (29-post sweep) and validated on `Profile_Nguyen_Manh_Quyet_MienStyle_Morph.pptx`. Auto-activates in `full` mode for eligible domains via `mk.resolve_editorial_mode()` (never forced onto formal KLTN theses or epic-history decks).*
+- **Canvas BG (Alternating Dual-Polarity, Bridged via `blinds` / Morph)**:
+  - **Dark Polarity (Poster Cover, Projects, Roadmap, Closing)**: Deep Cobalt Navy radial gradient `#051021` / `#071A30` (`inner #0F3A72`) with faint sunburst rays + blueprint grid (`make_editorial_grid_bg(..., dark=True)`).
+  - **Light Polarity (TOC, Profile/Goals, Tech Stack, Strengths, Conclusion)**: Crisp Graph-Paper Off-White `#F6F9FD` with ultra-faint `#0F5B9E` grid + sunburst rays + soft corner sky wash (`make_editorial_grid_bg(..., dark=False)`).
+- **Primary**: Cobalt Blue `#1463C9` / Deep Cobalt `#0D3B73`.
+- **Secondary / Surface**: Pure White `#FFFFFF` & Ice Tint `#E6F0FC` (on light); Dark Navy Card `#0D2F57` (on dark).
+- **Focal Accent (Strict 3-Color Discipline)**: Electric Sky Cyan `#38BDF8` + Fresh Teal `#2DD4BF`.
+- **Text**: Ink Navy `#071A30` · Body `#1E334D` · Muted `#4B6584` · On Dark `#FFFFFF` / `#F0F7FF`.
+- **Fonts**: Poster Display `Anton` (`bold=False`) or `Montserrat` (Black) · Headings/Eyebrows `Montserrat` (Bold — NEVER `Dancing Script` on pills!) · Script Accent `Dancing Script` (mixed-case only) · Editorial Quotes/Arch `Lora` (Italic) · Body `Be Vietnam Pro`.
+- **Signature Motifs**: 3D circle pop-out portrait (`make_popout_circle_avatar`, `M34`), 3-layer Hollow-over-Solid sandwich (`add_hollow_sandwich`, `L8` — `<a:ln>` at index 0 before `<a:noFill/>`, `line_spacing=1.2`), `textArchUp` curved subtitle (`adj=11800000`), fading stadium capsules (`add_fade_pill`), halftone bursts & 5-point halftone stars (`make_halftone_burst` / `make_halftone_star`), 4-point sparkles, vertical palette dots, offset-safe hollow section numerals (`add_editorial_header`), and de-boxed layouts (`add_crosshair_grid` `L26`, `add_open_columns` `L27`).
+- **Palette Customization**: Keep the exact same dual-polarity graph-paper + radial-dark structure while swapping hues via `custom_palette` for brand/product/biography decks (e.g., Matcha Green, Burgundy F&B, Obsidian Gold biography).
 
 ---
 
